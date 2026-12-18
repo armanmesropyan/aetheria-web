@@ -1,5 +1,7 @@
 name: Publish approved Aetheria site
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,22 +11,28 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      approved: ${{ steps.review.outputs.approved }}
     steps:
       - uses: actions/checkout@v4
-      - name: Require approved legal and art review
-        run: node -e "if (!require('./src/config.json').approved) throw Error('Release review pending')"
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Check release approval
+        id: review
+        run: |
+          node -e "console.log('approved=' + (require('./src/config.json').approved === true))" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm run lint
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && steps.review.outputs.approved == 'true'
         with:
           path: dist
   publish:
     needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.approved == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

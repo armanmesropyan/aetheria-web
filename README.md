@@ -29,4 +29,4 @@ npm run preview
 - Исправьте оба языка в src/Info.tsx и src/meta.json, внесите утверждённые реквизиты, дату, юрисдикцию и сведения о правообладателе в подвал src/main.tsx. Только после [проверки](docs/legal-audit.md) установите approved в true.
 - Готовая графика хранится в public. Для обновления из соседнего проекта проверьте пути и сетки в scripts/art.mjs, выполните npm run art и проверьте [реестр](docs/assets-inventory.md). Для нового снимка обновите также groups и captions в src/Showcase.tsx. Сборка не требует Unity.
 - После утверждения трейлера добавьте оптимизированные EN/RU MP4 и постер в public. В Intro и секцию просмотра в src/Home.tsx добавьте ссылку и video с controls, playsInline, preload="none" только для доступного файла. Запись обучения хранится отдельно.
-- Для GitHub Pages используйте [ручной процесс](docs/deployment.md). Публикация закрыта до утверждения.
+- Каждый push в main запускает [проверки и сборку](docs/deployment.md). Публикация на GitHub Pages выполняется автоматически только при approved: true.
