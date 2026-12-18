@@ -1,0 +1,31 @@
+{
+  "name": "Aetheria",
+  "short_name": "Aetheria",
+  "description": "Explore 6 kingdoms, play 600 levels and face 60 story bosses in Aetheria, a fantasy match-3 RPG for Android and iOS. Play in English or Russian.",
+  "lang": "en",
+  "start_url": "/aetheria-web/",
+  "scope": "/aetheria-web/",
+  "display": "browser",
+  "theme_color": "#05152d",
+  "background_color": "#05152d",
+  "icons": [
+    {
+      "src": "/aetheria-web/android-chrome-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/aetheria-web/android-chrome-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/aetheria-web/maskable-icon-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}

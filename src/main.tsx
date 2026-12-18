@@ -49,12 +49,12 @@ function App() {
     document.title = title;
     document
       .querySelectorAll(
-        'meta[name=description],meta[property="og:description"]',
+        'meta[name=description],meta[property="og:description"],meta[name="twitter:description"]',
       )
       .forEach((el) => el.setAttribute("content", m[2 + +ru]));
     document
-      .querySelector('meta[property="og:title"]')
-      ?.setAttribute("content", title);
+      .querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')
+      .forEach((el) => el.setAttribute("content", title));
     const canonical = config.siteUrl + (page ? page + "/" : "");
     document
       .querySelector('link[rel="canonical"]')
@@ -62,23 +62,6 @@ function App() {
     document
       .querySelector('meta[property="og:url"]')
       ?.setAttribute("content", canonical);
-    const schema = document.querySelector('script[type="application/ld+json"]');
-    if (page) schema?.remove();
-    else if (!schema) {
-      const tag = document.createElement("script");
-      tag.type = "application/ld+json";
-      tag.textContent = JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "VideoGame",
-        name: config.name,
-        url: canonical,
-        image: canonical + "share.jpg",
-        gamePlatform: ["Android", "iOS"],
-        inLanguage: ["en", "ru"],
-        genre: ["Match-3", "RPG"],
-      });
-      document.head.append(tag);
-    }
     const robots = document.querySelector('meta[name="robots"]');
     if (
       !config.approved &&
@@ -149,6 +132,10 @@ function App() {
         </div>
         <Language />
         <Stores />
+        <small className="copyright">
+          © {config.legal.updated.slice(0, 4)} {config.legal.developer}.{" "}
+          {l("All rights reserved.", "Все права защищены.")}
+        </small>
       </footer>
     </MotionConfig>
   );

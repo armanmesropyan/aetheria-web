@@ -2,6 +2,11 @@ import { chromium } from "playwright";
 import { preview } from "vite";
 import fs from "node:fs";
 import assert from "node:assert/strict";
+const settings = JSON.parse(fs.readFileSync("src/config.json", "utf8"));
+const released =
+  settings.releaseStatus === "released" &&
+  Boolean(settings.googlePlayUrl || settings.appStoreUrl);
+const screens = process.env.SCREEN_DIR || "docs/screens";
 const files = fs.readdirSync("dist/art");
 for (const row of fs
   .readFileSync("docs/art.csv", "utf8")
@@ -24,7 +29,7 @@ p.on("console", (e) => {
 p.on("response", (r) => {
   if (r.status() >= 400 || !r.url().startsWith(home)) errors.push(r.url());
 });
-fs.mkdirSync("docs/screens", { recursive: true });
+fs.mkdirSync(screens, { recursive: true });
 try {
   await p.addInitScript(() =>
     new PerformanceObserver(
@@ -32,6 +37,8 @@ try {
     ).observe({ type: "largest-contentful-paint", buffered: true }),
   );
   await p.goto(home);
+  await p.waitForSelector("h1");
+  await p.reload();
   await p.waitForSelector("h1");
   await p.waitForTimeout(800);
   console.log(
@@ -46,6 +53,7 @@ try {
   for (const lang of ["en", "ru"]) {
     if (lang === "ru") await p.click("header .language");
     await p.waitForSelector("html[lang=" + lang + "]");
+    assert.match(await p.innerText(".download"), /free|бесплатно/i);
     for (const width of [
       1440, 768, 390, 320, 375, 430, 1024, 1280, 1920, 2560,
     ]) {
@@ -63,7 +71,7 @@ try {
         errors.push("overflow " + lang + width);
       if ([1440, 768, 390].includes(width))
         await p.screenshot({
-          path: "docs/screens/" + lang + width + ".jpg",
+          path: screens + "/" + lang + width + ".jpg",
           quality: 92,
         });
     }
@@ -88,9 +96,11 @@ try {
     await p.waitForTimeout(400);
     await p
       .locator(selector)
-      .screenshot({ path: "docs/screens/" + selector.slice(1) + ".jpg" });
+      .screenshot({ path: screens + "/" + selector.slice(1) + ".jpg" });
   }
-  for (const a of await p.locator('nav a[href*="#"],.intro a').all()) {
+  for (const a of await p
+    .locator('nav a[href*="#"],.intro a[href*="#"]')
+    .all()) {
     await a.click();
     await p.waitForTimeout(100);
     assert(
@@ -186,7 +196,50 @@ try {
   }
   for (const slug of ["support", "privacy-policy", "terms-of-use"]) {
     await p.goto(home + slug + "/");
+    await p.waitForSelector("main h1");
     await p.reload();
+    await p.waitForSelector("main h1");
+    assert.equal(
+      await p.locator("link[rel=canonical]").getAttribute("href"),
+      settings.siteUrl + slug + "/",
+    );
+    const count = slug === "support" ? 0 : 11;
+    if (count) {
+      assert.equal(await p.locator("#contents li").count(), count);
+      const hosts =
+        slug === "privacy-policy"
+          ? [
+              "www.apple.com",
+              "policies.google.com",
+              "unity.com",
+              "docs.github.com",
+            ]
+          : ["www.apple.com", "play.google.com"];
+      for (const host of hosts)
+        assert.equal(
+          await p
+            .locator('article section a[href^="https://' + host + '/"]')
+            .count(),
+          1,
+        );
+      assert.equal(await p.locator(".edition").count(), 1);
+      assert.equal(await p.locator("article section").count(), count);
+      assert(
+        await p.evaluate(() =>
+          Array.from(document.querySelectorAll("#contents a")).every((a) =>
+            document.getElementById(a.hash.slice(1)),
+          ),
+        ),
+      );
+      await p.click('#contents a[href$="#section-6"]');
+      await p.waitForSelector("#section-6:focus");
+      await p.reload();
+      await p.waitForSelector("#section-6:focus");
+      await p.click("#section-6 .return");
+      await p.waitForSelector("#contents:focus");
+      await p.evaluate(() => window.scrollTo(0, 0));
+    } else
+      assert.equal(await p.locator(".info details").count(), released ? 10 : 4);
     for (const width of [
       320, 375, 390, 430, 768, 1024, 1280, 1440, 1920, 2560,
     ]) {
@@ -199,6 +252,105 @@ try {
           )
         )
           errors.push(slug + lang + width);
+        const body = await p.innerText("article");
+        assert(
+          await p
+            .locator("article a[href^='mailto:']")
+            .evaluateAll(
+              (links, email) =>
+                links.length > 0 &&
+                links.every((a) => a.href.split("?")[0] === "mailto:" + email),
+              settings.supportEmail,
+            ),
+        );
+        if (count) {
+          assert(
+            await p.evaluate(() =>
+              Array.from(document.querySelectorAll("#contents a")).every(
+                (a) =>
+                  document
+                    .querySelector(a.hash + " h2")
+                    ?.textContent.endsWith(a.textContent) &&
+                  document.querySelector(a.hash + " .return")?.hash ===
+                    "#contents",
+              ),
+            ),
+          );
+        }
+        const fullCopy = await p.locator("article").textContent();
+        if (settings.approved)
+          assert.doesNotMatch(
+            fullCopy,
+            /\b(?:TODO|Draft|FIXME)\b|проект для согласования/i,
+          );
+        assert.match(fullCopy, /free|бесплат/i);
+        assert.doesNotMatch(
+          fullCopy,
+          /refund|one.time payment|restore a purchase|before purchasing|оплата и возвраты|разов.{2,4} оплат|перед покупкой|восстановить покупку/i,
+        );
+        if (slug === "privacy-policy") {
+          assert.equal(body.match(/github/gi)?.length, 1);
+          assert.doesNotMatch(body, /1\.0\.0/);
+          assert.equal(
+            await p.locator('article a[href*="github.com"]').count(),
+            1,
+          );
+          assert(
+            body.includes(
+              lang === "ru" ? "Официальный сайт" : "Official website",
+            ),
+          );
+          assert(
+            body.includes(lang === "ru" ? "Передача данных" : "Data sharing"),
+          );
+        }
+        assert(!/\{(email|owner|days|location)\}/.test(body));
+        if (!released && !count) {
+          const faq = await p.locator("article").textContent();
+          assert(
+            faq.includes(
+              lang === "ru"
+                ? "Скачать игру пока нельзя"
+                : "isn’t available to download yet",
+            ),
+          );
+          assert(!/покупк|purchase|установить|install |1\.0\.0/i.test(faq));
+          assert(
+            !/purchase|покупк/i.test(
+              await p
+                .locator('meta[name="description"]')
+                .getAttribute("content"),
+            ),
+          );
+        }
+        if (count && settings.approved) {
+          assert(body.includes(settings.legal.location[lang]));
+          assert(
+            !/draft for review|проект для согласования|not yet set|не установлена/i.test(
+              body,
+            ),
+          );
+          assert.equal(
+            await p.locator('meta[name="robots"][content="noindex"]').count(),
+            0,
+          );
+          assert(
+            (await p.innerText("footer")).includes(
+              "© " +
+                settings.legal.updated.slice(0, 4) +
+                " " +
+                settings.legal.developer,
+            ),
+          );
+        }
+        if (lang === "en") assert(!/[а-яё]/i.test(body));
+        if ([320, 768, 1440].includes(width)) {
+          await p.evaluate(() => document.fonts.ready);
+          await p.screenshot({
+            path: screens + "/" + slug + "-" + lang + width + ".jpg",
+            quality: 88,
+          });
+        }
         await p.click("header .language");
       }
     }
@@ -247,7 +399,10 @@ try {
     await p.waitForSelector('link[rel=canonical][href$="' + slug + '/"]', {
       state: "attached",
     });
-    assert(await p.locator("meta[name=robots][content=noindex]").count());
+    assert.equal(
+      await p.locator("meta[name=robots][content=noindex]").count(),
+      settings.approved ? 0 : 1,
+    );
   }
   await p.click('nav a[href$="#gallery"]');
   await p.waitForSelector("#gallery");
@@ -271,6 +426,10 @@ try {
   await p.waitForTimeout(800);
   await atSection("gallery");
   assert.equal(await p.evaluate(() => performance.timeOrigin), timeOrigin);
+  assert.deepEqual(await p.context().cookies(), []);
+  assert.deepEqual(await p.evaluate(() => Object.keys(localStorage)), [
+    "language",
+  ]);
   console.log(errors);
   assert.equal(errors.length, 0);
 } finally {

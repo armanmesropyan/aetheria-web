@@ -562,6 +562,13 @@ footer {
   line-height: 3;
   justify-content: center;
 }
+footer .copyright {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b7c6db;
+}
 footer .stores > * {
   width: 130px;
 }

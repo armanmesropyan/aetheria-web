@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="gold" x2=".25" y2="1">
+      <stop stop-color="#fffbc7"/><stop offset=".28" stop-color="#ffa91b"/><stop offset=".52" stop-color="#fff9aa"/><stop offset=".76" stop-color="#c87005"/><stop offset="1" stop-color="#ffed88"/>
+    </linearGradient>
+    <linearGradient id="sea" x2=".2" y2="1">
+      <stop stop-color="#baffff"/><stop offset=".5" stop-color="#00dce9"/><stop offset="1" stop-color="#0066ee"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="white"/><stop offset=".36" stop-color="#83fff6"/><stop offset="1" stop-color="#00fcd8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#gold)" stroke="#472703" stroke-width="2" stroke-linejoin="round" d="M32 1 53 26 62 32 53 38 32 63 11 38 2 32 11 26Z"/>
+  <path fill="#002c59" d="M32 7 54 32 32 57 10 32Z"/>
+  <path fill="url(#sea)" d="M32 10 51 32 32 54 13 32Z"/>
+  <path fill="#0274b4" d="M32 10 24 32H13ZM51 32H40L32 54Z"/>
+  <path fill="#003878" d="M32 10 40 32H51ZM13 32H24L32 54Z"/>
+  <path fill="#01a5be" d="M32 10 40 32H32ZM32 54 24 32H32Z"/>
+  <path fill="#38ffe4" d="M32 54V32H40Z"/>
+  <circle fill="url(#aura)" cx="32" cy="32" r="15"/>
+  <path fill="#fffef0" d="M32 12 35 28 49 32 35 35 32 51 29 35 15 32 29 28Z"/>
+</svg>

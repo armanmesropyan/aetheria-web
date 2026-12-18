@@ -2,6 +2,9 @@ import i18n from "i18next";
 import { initReactI18next, useTranslation } from "react-i18next";
 
 import config from "./config.json";
+export const released =
+  config.releaseStatus === "released" &&
+  Boolean(config.googlePlayUrl || config.appStoreUrl);
 export const base = import.meta.env.BASE_URL;
 export const art = (name: string) => base + "art/" + name + ".webp";
 export const mail = "mailto:" + config.supportEmail;
@@ -71,7 +74,7 @@ export function Stores() {
   return (
     <div className="stores">
       {[config.googlePlayUrl, config.appStoreUrl].map((url, i) => {
-        const live = config.releaseStatus === "released" && url;
+        const live = released && url;
         const content = (
           <>
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">

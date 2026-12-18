@@ -6,7 +6,7 @@ import {
   useTransform,
   useReducedMotion,
 } from "motion/react";
-import { base, art, useText, Stores } from "./shared";
+import { base, art, useText, Stores, released } from "./shared";
 import { Gallery, Kingdoms } from "./Showcase";
 function Sparks() {
   return (
@@ -348,10 +348,15 @@ export default function Home() {
         <img loading="lazy" src={art("Icon")} alt="Aetheria" />
         <h2>{l("Your adventure awaits", "Приключение ждёт")}</h2>
         <p>
-          {l(
-            "One purchase. No ads or in-app purchases.",
-            "Разовая оплата. Без рекламы и покупок в игре.",
-          )}
+          {!released
+            ? l(
+                "Coming soon to Android and iOS. Free to play, with no ads or subscriptions.",
+                "Скоро на Android и iOS. Играйте бесплатно, без рекламы и подписок.",
+              )
+            : l(
+                "Free to download and play. No ads, subscriptions or in-app purchases.",
+                "Скачивайте и играйте бесплатно. Без рекламы, подписок и встроенных покупок.",
+              )}
         </p>
         <Stores />
       </section>

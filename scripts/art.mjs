@@ -27,11 +27,7 @@ async function make(name, file, w, grid) {
 }
 for (const id of ["Hero", "Logo", "Icon"])
   await make(id, m + id + ".png", id === "Icon" ? 160 : 0);
-await sharp("public/art/Hero.webp")
-  .extract({ left: 0, top: 240, width: 810, height: 425 })
-  .resize(1200)
-  .jpeg()
-  .toFile("public/share.jpg");
+await import("./branding.mjs");
 for (const [i, id] of [
   "Realm",
   "Elves",
